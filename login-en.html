@@ -212,6 +212,16 @@ input[readonly]{cursor:text}
 .g-foot .pill{display:flex;gap:6px;background:#fff;border-radius:22px;box-shadow:0 1px 4px rgba(0,0,0,.14);padding:4px}
 .g-foot button{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center}
 .g-foot>button{box-shadow:0 1px 4px rgba(0,0,0,.14);background:#fff;opacity:.5}
+.apl-sub{font-size:12px;color:#8a8a8e;letter-spacing:.3px;margin:0 6px 6px}
+.apl-name{background:#fafafb;border-radius:14px;padding:0 14px;height:46px;display:flex;align-items:center;margin-bottom:14px}
+.apl-name input{flex:1;font-size:16px;height:46px;color:#000}
+.apl-name button{width:20px;height:20px;border-radius:50%;background:#c7c7cc;color:#fff;font-size:11px;line-height:20px}
+.apl-opts{background:#fafafb;border-radius:14px;margin-bottom:16px;overflow:hidden}
+.apl-opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:11px 14px}
+.apl-opt+.apl-opt{border-top:1px solid #ececf0}
+.apl-opt i{width:20px;height:20px;border-radius:50%;border:1.5px solid #c7c7cc;flex-shrink:0;box-sizing:border-box}
+.apl-opt.on i{border:6px solid #0a84ff}
+.apl-opt b{display:block;font-size:15px;font-weight:400;color:#000}.apl-opt small{font-size:12.5px;color:#8a8a8e}
 /* Sign in with Apple（iOS 系统样式） */
 .mask.aplmask{background:rgba(0,0,0,.25);align-items:flex-end;padding:0 8px 8px}
 .apl{width:100%;background:rgba(242,242,245,.97);backdrop-filter:blur(20px);border-radius:34px;padding:22px 18px 0;position:relative;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.25);animation:up .28s ease-out;font-family:-apple-system,"SF Pro Text","Helvetica Neue",Arial,sans-serif}
@@ -631,17 +641,38 @@ function googleSheet(){
     afterAuth('google');
   });
 }
+/* Apple 返回的邮箱：首次授权时用户在「共享我的电子邮件 / 隐藏我的电子邮件」二选一；隐藏时给 Apple 中转地址 */
+Object.assign(TP.apple,{real:'xiaolin@icloud.com',relay:'k7x2mq9pdz@privaterelay.appleid.com',email:'xiaolin@icloud.com'});
 function appleSheet(){
+  const first=demo.tpBound==='0';   // 首次授权：可改姓名、选择是否隐藏邮箱；已授权过：只显示账号
   mask.className='mask on aplmask';
   mask.innerHTML=`<div class="apl" id="apl">
     <div class="apl-h"><b>Sign in with Apple</b><button class="apl-x" id="aplX" aria-label="Close">✕</button></div>
-    <div class="apl-app">${JO_ICON}<span>Sign in to Johome using your Apple Account.</span></div>
+    ${first?`<div class="apl-app">${JO_ICON}<span>Create an account for Johome using your Apple Account.</span></div>
+    <div class="apl-sub">NAME</div>
+    <div class="apl-name"><input id="aplName" data-kb="text" value="${TP.apple.nick}" maxlength="30"><button id="aplClr" aria-label="Clear">✕</button></div>
+    <div class="apl-sub">EMAIL</div>
+    <div class="apl-opts">
+      <button class="apl-opt on" data-hide="0"><i></i><span><b>Share My Email</b><small>${TP.apple.real}</small></span></button>
+      <button class="apl-opt" data-hide="1"><i></i><span><b>Hide My Email</b><small>Forward To: ${TP.apple.real}</small></span></button>
+    </div>
+    <div class="apl-foot" id="aplFoot"><button class="apl-go" id="aplGo">Continue</button></div>`
+    :`<div class="apl-app">${JO_ICON}<span>Sign in to Johome using your Apple Account.</span></div>
     <div class="apl-acct">${MEMOJI}<div><b>${TP.apple.acct}</b></div></div>
-    <div class="apl-foot" id="aplFoot"><button class="apl-go" id="aplGo">Sign In</button></div>
+    <div class="apl-foot" id="aplFoot"><button class="apl-go" id="aplGo">Sign In</button></div>`}
   </div>
   <div class="faceid" id="faceid"><svg width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="#3ee07a" stroke-width="3.2" stroke-linecap="round"><circle cx="32" cy="32" r="27"/><path d="M23 25v4M41 25v4M32 26v10h-3M23 42q9 7 18 0"/></svg></div>`;
   $('#aplX').onclick=()=>{closeMask();toast('Authorization cancelled');};
+  if(first){
+    mask.querySelectorAll('.apl-opt').forEach(b=>b.onclick=()=>mask.querySelectorAll('.apl-opt').forEach(x=>x.classList.toggle('on',x===b)));
+    $('#aplClr').onclick=()=>{const i=$('#aplName');i.value='';i.focus();};
+  }
   $('#aplGo').onclick=async()=>{
+    if(first){
+      const nm=$('#aplName').value.trim(); if(!nm){$('#aplName').focus();return;}
+      const hide=mask.querySelector('.apl-opt.on').dataset.hide==='1';
+      Object.assign(TP.apple,{nick:nm,acct:nm,email:hide?TP.apple.relay:TP.apple.real});
+    }
     const foot=$('#aplFoot'), fid=$('#faceid');
     fid.classList.add('on');                                   // 面容 ID 识别
     await wait(1100);
@@ -680,7 +711,7 @@ $('#bBack').onclick=async()=>{
 
 /* ---------- 我的 ---------- */
 function signIn(u){
-  u.avatar=u.avatar||null; u.wechat=u.via==='WeChat'?u.name:null; u.email=u.email||(u.via==='Google'?TP.google.acct:null);
+  u.avatar=u.avatar||null; if(u.via==='Apple')u.email=TP.apple.email; u.wechat=u.via==='WeChat'?u.name:null; u.email=u.email||(u.via==='Google'?TP.google.acct:null);
   user=u;renderMine();go('mine');L.reset();
 }
 /* 默认头像（未登录） */
@@ -783,7 +814,7 @@ function renderEdit(){
   $('#ePhoneRow').querySelector('.lab').innerHTML=user.phone?'Phone':'Phone<span class="opt-tag">Optional</span>';
   $('#eAvTxt').innerHTML=draft.avatar?'Tap to change avatar':'Tap to set avatar';
   $('#eWxVal').innerHTML=draft.wechat?`${draft.wechat} <span class="ok-tag">Linked</span>`:'Link ›';
-  $('#eMailVal').innerHTML=draft.email?`${maskMail(draft.email)} <span class="ok-tag">Linked</span>`:'Link ›';
+  $('#eMailVal').innerHTML=draft.email?`${/@privaterelay\.appleid\.com$/.test(draft.email)?'Apple Hide My Email':maskMail(draft.email)} <span class="ok-tag">Linked</span>`:'Link ›';
   const n=$('#eName').value.trim(); $('#eCount').textContent=$('#eName').value.length+'/30';
   $('#eSave').disabled=n.length<2;   // 头像选填，只校验昵称
 }
