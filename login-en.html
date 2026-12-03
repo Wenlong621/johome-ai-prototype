@@ -135,6 +135,10 @@ input{font:inherit;border:0;outline:0;background:none;color:var(--txt);min-width
 .mtab div.on{color:#2f6fe4;background:#eef0f3;border-radius:16px}
 
 /* 编辑个人信息 */
+.egrp{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;color:var(--sub);padding:14px 16px 6px}
+.egrp small{font-size:11.5px;color:#b0b4bc}
+.egrp+.elist{margin-top:0}
+
 .escr{background:var(--bg)}
 .ehead{background:linear-gradient(160deg,var(--navy),var(--navy2));color:#fff;flex-shrink:0}
 .ehead .status{color:#fff}
@@ -312,7 +316,7 @@ input[readonly]{cursor:text}
   <span><b>Device</b><span class="seg" data-k="os"><button data-v="ios" class="on">iPhone</button><button data-v="android">Android</button></span></span>
   <span><b>Phone/Email</b><span class="seg" data-k="phoneReg"><button data-v="0" class="on">New</button><button data-v="1">Registered</button></span></span>
   <span><b>Third-party</b><span class="seg" data-k="tpBound"><button data-v="0" class="on">First login</button><button data-v="1">Linked before</button></span></span>
-  <span class="hint">Demo: any 6-digit code works (000000 simulates a wrong code). With Registered: login goes to an existing account, and linking a phone, email or WeChat on Edit Profile shows "already linked to another account".</span>
+  <span class="hint">Demo: any 6-digit code works (000000 simulates a wrong code). With Registered: login goes to an existing account, and linking a phone, email, WeChat, Google or Apple on Edit Profile shows "already linked to another account".</span>
 </div>
 
 <div class="phone" id="phone">
@@ -409,13 +413,17 @@ input[readonly]{cursor:text}
       <button id="eAvBtn" aria-label="Set avatar"><span class="pic" id="ePic"></span><span class="cam"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span></button>
       <span id="eAvTxt">Tap to set avatar</span>
     </div>
+    <div class="egrp">Profile</div>
     <div class="elist">
-      <div class="row" id="eNameRow"><span class="lab">Nickname<span class="req">*</span></span><input class="f" id="eName" maxlength="30" placeholder="Set a nickname"><span class="ecount" id="eCount">0/30</span></div>
-      <button class="row" id="ePhoneRow" style="width:100%"><span class="lab">Phone</span><span class="val" id="ePhone"></span></button>
+      <div class="row" id="eNameRow" style="border-bottom:0"><span class="lab">Nickname<span class="req">*</span></span><input class="f" id="eName" maxlength="30" placeholder="Set a nickname"><span class="ecount" id="eCount">0/30</span></div>
     </div>
+    <div class="egrp">Sign-in methods<small>Keep at least one</small></div>
     <div class="elist">
-      <button class="row" id="eWx" style="width:100%"><span class="lab">WeChat<span class="opt-tag">Optional</span></span><span class="val go" id="eWxVal"></span></button>
-      <button class="row" id="eMail" style="width:100%;border-bottom:0"><span class="lab">Email<span class="opt-tag">Optional</span></span><span class="val go" id="eMailVal"></span></button>
+      <button class="row" id="ePhoneRow" style="width:100%"><span class="lab">Phone</span><span class="val" id="ePhone"></span></button>
+      <button class="row" id="eMail" style="width:100%"><span class="lab">Email</span><span class="val go" id="eMailVal"></span></button>
+      <button class="row" id="eWx" style="width:100%"><span class="lab">WeChat</span><span class="val go" id="eWxVal"></span></button>
+      <button class="row" id="eGg" style="width:100%"><span class="lab">Google</span><span class="val go" id="eGgVal"></span></button>
+      <button class="row" id="eAp" style="width:100%;border-bottom:0"><span class="lab">Apple</span><span class="val go" id="eApVal"></span></button>
     </div>
     <button class="esave" id="eSave" disabled>Done</button>
     <input type="file" id="eFile" accept="image/*" hidden>
@@ -627,7 +635,7 @@ const MEMOJI=`<svg width="42" height="42" viewBox="0 0 36 36"><circle cx="18" cy
 /* Google 登录：按 App 内置浏览器打开 accounts.google.com 的真实样式（半开页 → 选择账号） */
 const G_ACCTS=[{nick:'Lin Jia',mail:'lin.j****@gmail.com',avatar:AV_GG},{nick:'Xiao Wang',mail:'wang.demo@gmail.com',avatar:null,ini:'W',bg:'#5e35b1'}];
 const G_LOGO=`<svg width="22" height="22" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.2-.1-2.3-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3a12 12 0 0 1-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.2-.1-2.3-.4-3.5z"/></svg>`;
-function googleSheet(){
+function googleSheet(cb){
   mask.className='mask on gmask';
   mask.innerHTML=`<div class="gsheet">
     <div class="g-bar"><button id="gX" aria-label="Close"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M2 2l12 12M14 2 2 14" stroke="#111" stroke-width="2" stroke-linecap="round"/></svg></button><b>accounts.google.com</b><button aria-label="Menu"><svg width="18" height="14" viewBox="0 0 18 14"><path d="M1 1h16M3 7h14M6 13h11" stroke="#111" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
@@ -642,15 +650,15 @@ function googleSheet(){
   $('#gOther').onclick=()=>toast('Demo: pick one of the accounts above');
   mask.querySelectorAll('.g-acct[data-i]').forEach(b=>b.onclick=async()=>{
     const a=G_ACCTS[+b.dataset.i];
-    Object.assign(TP.google,{nick:a.nick,acct:a.mail,avatar:a.avatar});   // 选中的 Google 账号决定昵称/头像/邮箱
+    if(!cb) Object.assign(TP.google,{nick:a.nick,acct:a.mail,avatar:a.avatar});   // 选中的 Google 账号决定昵称/头像/邮箱
     closeMask(); loading(true,'Logging in'); await wait(900); loading(false);
-    afterAuth('google');
+    cb?cb(a):afterAuth('google');
   });
 }
 /* Apple 返回的邮箱：首次授权时用户在「共享我的电子邮件 / 隐藏我的电子邮件」二选一；隐藏时给 Apple 中转地址 */
 Object.assign(TP.apple,{real:'xiaolin@icloud.com',relay:'k7x2mq9pdz@privaterelay.appleid.com',email:'xiaolin@icloud.com'});
-function appleSheet(){
-  const first=demo.tpBound==='0';   // 首次授权：可改姓名、选择是否隐藏邮箱；已授权过：只显示账号
+function appleSheet(cb){
+  const first=!cb&&demo.tpBound==='0';   // 首次授权：可改姓名、选择是否隐藏邮箱；已授权过：只显示账号
   mask.className='mask on aplmask';
   mask.innerHTML=`<div class="apl" id="apl">
     <div class="apl-h"><b>Sign in with Apple</b><button class="apl-x" id="aplX" aria-label="Close">✕</button></div>
@@ -688,7 +696,7 @@ function appleSheet(){
     await wait(800);
     foot.innerHTML='<span class="apl-done">✓</span><small>Done</small>';
     await wait(700);
-    closeMask(); afterAuth('apple');
+    closeMask(); cb?cb():afterAuth('apple');
   };
 }
 
@@ -717,7 +725,7 @@ $('#bBack').onclick=async()=>{
 
 /* ---------- 我的 ---------- */
 function signIn(u){
-  u.avatar=u.avatar||null; if(u.via==='Apple')u.email=TP.apple.email; u.wechat=u.via==='WeChat'?u.name:null; u.email=u.email||(u.via==='Google'?TP.google.acct:null);
+  u.avatar=u.avatar||null; u.google=u.via===TP.google.name?TP.google.acct:null; u.apple=u.via==='Apple'?TP.apple.nick:null; if(u.via==='Apple')u.email=TP.apple.email; u.wechat=u.via==='WeChat'?u.name:null; u.email=u.email||(u.via==='Google'?TP.google.acct:null);
   user=u;renderMine();go('mine');L.reset();
 }
 /* 默认头像（未登录） */
@@ -740,7 +748,7 @@ const avHtml=a=>a.startsWith('data:')?`<img src="${a}" alt="">`:a;
 let draft=null, firstEdit=false;
 function openEdit(first){
   firstEdit=first;
-  draft={avatar:user.avatar,name:first&&(user.via==='Phone'||user.via==='Email')?'':user.name,wechat:user.wechat,email:user.email};
+  draft={avatar:user.avatar,name:first&&(user.via==='Phone'||user.via==='Email')?'':user.name,wechat:user.wechat,email:user.email,google:user.google,apple:user.apple};
   $('#eName').value=draft.name;
   renderEdit(); go('edit');
 }
@@ -816,10 +824,11 @@ function renderEdit(){
   pic.classList.toggle('set',!!draft.avatar);
   $('#ePhone').className='val'+(user.phone?'':' go');
   $('#ePhone').innerHTML=user.phone?`${user.phone} <span class="ok-tag">Linked</span>`:'Link ›';
-  $('#eMail').querySelector('.opt-tag').style.display=user.via==='Email'?'none':'';
-  $('#ePhoneRow').querySelector('.lab').innerHTML=user.phone?'Phone':'Phone<span class="opt-tag">Optional</span>';
   $('#eAvTxt').innerHTML=draft.avatar?'Tap to change avatar':'Tap to set avatar';
   $('#eWxVal').innerHTML=draft.wechat?`${draft.wechat} <span class="ok-tag">Linked</span>`:'Link ›';
+  $('#eGgVal').innerHTML=draft.google?`${maskMail(draft.google)} <span class="ok-tag">Linked</span>`:'Link ›';
+  $('#eApVal').innerHTML=draft.apple?`${draft.apple} <span class="ok-tag">Linked</span>`:'Link ›';
+  $('#eAp').style.display=demo.os==='ios'||draft.apple?'':'none';
   $('#eMailVal').innerHTML=draft.email?`${/@privaterelay\.appleid\.com$/.test(draft.email)?'Apple Hide My Email':maskMail(draft.email)} <span class="ok-tag">Linked</span>`:'Link ›';
   const n=$('#eName').value.trim(); $('#eCount').textContent=$('#eName').value.length+'/30';
   $('#eSave').disabled=n.length<2;   // 头像选填，只校验昵称
@@ -833,9 +842,24 @@ $('#eAvBtn').onclick=()=>{
   $('#avCam').onclick=$('#avAlb').onclick=()=>{closeMask();$('#eFile').click();};
   mask.querySelectorAll('.avgrid button').forEach(b=>b.onclick=()=>{draft.avatar=PRESET[b.dataset.i];closeMask();renderEdit();});
 };
+/* 登录方式：解绑前检查至少保留一种 */
+async function unbindMethod(key,label){
+  const n=[user.phone,draft.email,draft.wechat,draft.google,draft.apple].filter(Boolean).length;
+  if(n<=1){await dialog('Keep at least one sign-in method','This is your only way to sign in. Link another method before unlinking it.',null,'OK');return;}
+  if(await dialog(`Unlink ${label}`,`You won\'t be able to sign in to this account with ${label}.`,'Cancel','Unlink')){draft[key]=null;renderEdit();}
+}
+$('#eGg').onclick=()=>{
+  if(draft.google){unbindMethod('google','Google');return;}
+  googleSheet(async a=>{if(demo.phoneReg==='1'){await dialog('This Google account is already linked to another account','Please try a different Google account.',null,'OK');return;}draft.google=a.mail;renderEdit();toast('Google linked',true);});
+};
+$('#eAp').onclick=()=>{
+  if(draft.apple){unbindMethod('apple','Apple');return;}
+  appleSheet(async()=>{if(demo.phoneReg==='1'){await dialog('This Apple account is already linked to another account','Please try a different Apple account.',null,'OK');return;}draft.apple=TP.apple.nick;renderEdit();toast('Apple linked',true);});
+};
+$('[data-k=os]').addEventListener('click',()=>{if(draft&&$('#s-edit').classList.contains('on'))renderEdit();});
 $('#eFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{draft.avatar=r.result;renderEdit();};r.readAsDataURL(f);e.target.value='';};
 $('#eWx').onclick=async()=>{
-  if(draft.wechat){if(await dialog('Unlink WeChat','You won\'t be able to sign in to this account with WeChat.','Cancel','Unlink')){draft.wechat=null;renderEdit();}return;}
+  if(draft.wechat){unbindMethod('wechat','WeChat');return;}
   if(!await dialog('Link WeChat','You\'ll be taken to WeChat to authorize. Once linked, you can sign in with WeChat in one tap.','Cancel','Authorize'))return;
   loading(true,'Opening WeChat');await wait(900);loading(false);
   if(demo.phoneReg==='1'){await dialog('This WeChat is already linked to another account','Please try a different WeChat account.',null,'OK');return;}   // 授权通过后再提示
@@ -858,7 +882,7 @@ $('#eMail').onclick=()=>{
 $('#eSave').onclick=()=>{
   const n=$('#eName').value.trim();
   if(n.length<2){$('#eNameRow').classList.add('err');toast('Nickname must be at least 2 characters');return;}
-  Object.assign(user,{avatar:draft.avatar,name:n,wechat:draft.wechat,email:draft.email});
+  Object.assign(user,{avatar:draft.avatar,name:n,wechat:draft.wechat,email:draft.email,google:draft.google,apple:draft.apple});
   renderMine();go('mine');toast(firstEdit?'Profile set up':'Saved',true);firstEdit=false;
 };
 $('#eBack').onclick=async()=>{
