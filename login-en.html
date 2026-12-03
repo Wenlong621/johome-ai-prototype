@@ -406,7 +406,10 @@ const REGIONS=[
   {id:'us',name:'United States',dial:'1',icon:FLAG('us'),re:/^[2-9]\d{2}[2-9]\d{6}$/,len:10,err:'Enter a 10-digit US mobile number'},
   {id:'other',name:'Other',dial:'',icon:GLOBE,re:/^\d{5,15}$/,len:15,err:'Enter a valid mobile number'}
 ];
-const TP={wechat:{name:'WeChat',color:'#2dc100',acct:'WeChat User · Xiao Lin'},google:{name:'Google',color:'#4285f4',acct:'lin.j****@gmail.com'},apple:{name:'Apple',color:'#000',acct:'Xiao Lin'}};
+/* 第三方平台返回的资料（演示）：微信=昵称+头像；Google=姓名+头像+邮箱；Apple 只给姓名（和邮箱），不提供头像 */
+const AV_WX=`<svg viewBox="0 0 80 80"><rect width="80" height="80" fill="#ff9e7a"/><circle cx="55" cy="28" r="10" fill="#fff1c1"/><path d="M0 60 22 38l14 12 14-16 30 26v20H0z" fill="#3d5a80"/><path d="M0 70 18 58l16 8 18-10 28 14v10H0z" fill="#26405f"/></svg>`;
+const AV_GG=`<svg viewBox="0 0 80 80"><rect width="80" height="80" fill="#cfe2f3"/><path d="M14 80q4-22 26-22t26 22z" fill="#4a7bd0"/><circle cx="40" cy="35" r="15" fill="#f1c7a1"/><path d="M24 33q0-18 16-18t16 18q-4-9-16-9t-16 9z" fill="#2b2b2b"/></svg>`;
+const TP={wechat:{name:'WeChat',color:'#2dc100',acct:'WeChat User · Xiao Lin',nick:'Xiao Lin',avatar:AV_WX},google:{name:'Google',color:'#4285f4',acct:'lin.j****@gmail.com',nick:'Lin Jia',avatar:AV_GG},apple:{name:'Apple',color:'#000',acct:'Xiao Lin',nick:'Xiao Lin',avatar:null}};
 const demo={os:'ios',phoneReg:'0',tpBound:'0'};
 let user=null, pendingTp=null;
 const SMS={}; const genCode=()=>String(100000+Math.floor(Math.random()*900000));  /* 每次发送生成一个演示验证码，键盘建议栏可一键填入 */
@@ -558,7 +561,7 @@ function authSheet(k){
     <div class="who"><i style="background:${k==='google'?'#fff;box-shadow:0 0 0 1px #e3e6ec':t.color}">${ico.replace(/width="\d+" height="\d+"/,'width="16" height="16"')}</i>Sign in with ${t.name}</div>
     <h5>Johome wants to sign you in with your ${t.name} account</h5>
     <p>It will access your public profile (nickname, avatar${k==='google'?', email address':''}) to create or sign in to your Johome account.</p>
-    <div class="acct"><span class="av">👤</span>${t.acct}</div>
+    <div class="acct"><span class="av">${t.avatar?t.avatar.replace('<svg ','<svg width="36" height="36" style="border-radius:50%" '):'👤'}</span>${t.acct}</div>
     <div class="acts"><button data-r="0">Deny</button><button class="ok" data-r="1" style="background:${k==='google'?'#4285f4':t.color}">${k==='apple'?'Continue with Face ID':'Allow'}</button></div>
   </div></div>`;
   mask.querySelectorAll('[data-r]').forEach(b=>b.onclick=async()=>{
@@ -572,10 +575,10 @@ function authSheet(k){
 function afterAuth(k){
     const t=TP[k];
     if(demo.tpBound==='1'){
-      signIn({phone:'+1 604****0123',via:t.name,name:t.acct.split(' · ').pop()});
+      signIn({phone:'+1 604****0123',via:t.name,name:t.nick,avatar:t.avatar});
       toast('Logged in',true);
     }else{
-      signIn({phone:null,via:t.name,name:t.acct.split(' · ').pop()});
+      signIn({phone:null,via:t.name,name:t.nick,avatar:t.avatar});
       openEdit(true); toast('Authorized',true);
       setTimeout(()=>phoneSheet('tpEdit'),500);
     }
@@ -620,19 +623,19 @@ B.submit.onclick=async()=>{
   finishBind(t,phone);
 };
 function finishBind(t,phone){
-  signIn({phone,via:t.name,name:t.acct.split(' · ').pop()});
+  signIn({phone,via:t.name,name:t.nick,avatar:t.avatar});
   pendingTp=null;
   toast('Linked',true);
 }
 $('#bBack').onclick=async()=>{
   if(bindMode==='edit'){go('edit');return;}
   const skip=await dialog('Skip linking a phone number?','A linked number lets you sign in by phone and recover your account on a new device or if your third-party account has problems. You can link one anytime in Edit Profile.','Keep linking','Skip for now');
-  if(skip){const t=TP[pendingTp];pendingTp=null;signIn({phone:null,via:t.name,name:t.acct.split(' · ').pop()});toast('Logged in',true);}
+  if(skip){const t=TP[pendingTp];pendingTp=null;signIn({phone:null,via:t.name,name:t.nick,avatar:t.avatar});toast('Logged in',true);}
 };
 
 /* ---------- 我的 ---------- */
 function signIn(u){
-  u.avatar=null; u.wechat=u.via==='WeChat'?u.name:null; u.email=u.email||(u.via==='Google'?TP.google.acct:null);
+  u.avatar=u.avatar||null; u.wechat=u.via==='WeChat'?u.name:null; u.email=u.email||(u.via==='Google'?TP.google.acct:null);
   user=u;renderMine();go('mine');L.reset();
 }
 /* 默认头像（未登录） */
@@ -721,7 +724,7 @@ function phoneSheet(mode){
     if(!tp) return;
     const skip=await dialog('Skip linking a phone number?','A linked number lets you sign in by phone and recover your account on a new device or if your third-party account has problems. You can link one anytime in Edit Profile.','Keep linking','Skip for now');
     if(!skip){phoneSheet('tp');return;}
-    pendingTp=null; signIn({phone:null,via:t.name,name:t.acct.split(' · ').pop()}); toast('Logged in',true);
+    pendingTp=null; signIn({phone:null,via:t.name,name:t.nick,avatar:t.avatar}); toast('Logged in',true);
   };
   drawReg();
 }

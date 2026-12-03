@@ -388,7 +388,10 @@ const REGIONS=[
   {id:'us',name:'美国',dial:'1',icon:FLAG('us'),re:/^[2-9]\d{2}[2-9]\d{6}$/,len:10,err:'请输入 10 位美国手机号'},
   {id:'other',name:'其他',dial:'',icon:GLOBE,re:/^\d{5,15}$/,len:15,err:'请输入正确的手机号'}
 ];
-const TP={wechat:{name:'微信',color:'#2dc100',acct:'微信用户 · 小林'},google:{name:'谷歌',color:'#4285f4',acct:'lin.j****@gmail.com'},apple:{name:'Apple',color:'#000',acct:'Xiao Lin'}};
+/* 第三方平台返回的资料（演示）：微信=昵称+头像；Google=姓名+头像+邮箱；Apple 只给姓名（和邮箱），不提供头像 */
+const AV_WX=`<svg viewBox="0 0 80 80"><rect width="80" height="80" fill="#ff9e7a"/><circle cx="55" cy="28" r="10" fill="#fff1c1"/><path d="M0 60 22 38l14 12 14-16 30 26v20H0z" fill="#3d5a80"/><path d="M0 70 18 58l16 8 18-10 28 14v10H0z" fill="#26405f"/></svg>`;
+const AV_GG=`<svg viewBox="0 0 80 80"><rect width="80" height="80" fill="#cfe2f3"/><path d="M14 80q4-22 26-22t26 22z" fill="#4a7bd0"/><circle cx="40" cy="35" r="15" fill="#f1c7a1"/><path d="M24 33q0-18 16-18t16 18q-4-9-16-9t-16 9z" fill="#2b2b2b"/></svg>`;
+const TP={wechat:{name:'微信',color:'#2dc100',acct:'微信用户 · 小林',nick:'小林',avatar:AV_WX},google:{name:'谷歌',color:'#4285f4',acct:'lin.j****@gmail.com',nick:'Lin Jia',avatar:AV_GG},apple:{name:'Apple',color:'#000',acct:'Xiao Lin',nick:'Xiao Lin',avatar:null}};
 const demo={os:'ios',phoneReg:'0',tpBound:'0'};
 let user=null, pendingTp=null;
 const SMS={}; const genCode=()=>String(100000+Math.floor(Math.random()*900000));  /* 每次发送生成一个演示验证码，键盘建议栏可一键填入 */
@@ -540,7 +543,7 @@ function authSheet(k){
     <div class="who"><i style="background:${k==='google'?'#fff;box-shadow:0 0 0 1px #e3e6ec':t.color}">${ico.replace(/width="\d+" height="\d+"/,'width="16" height="16"')}</i>${t.name}授权登录</div>
     <h5>Johome 申请使用你的${t.name}账号登录</h5>
     <p>获取你的公开信息（昵称、头像）${k==='google'?'和邮箱地址':''}，用于创建或登录 Johome 账号。</p>
-    <div class="acct"><span class="av">👤</span>${t.acct}</div>
+    <div class="acct"><span class="av">${t.avatar?t.avatar.replace('<svg ','<svg width="36" height="36" style="border-radius:50%" '):'👤'}</span>${t.acct}</div>
     <div class="acts"><button data-r="0">拒绝</button><button class="ok" data-r="1" style="background:${k==='google'?'#4285f4':t.color}">${k==='apple'?'通过面容 ID 继续':'允许'}</button></div>
   </div></div>`;
   mask.querySelectorAll('[data-r]').forEach(b=>b.onclick=async()=>{
@@ -554,10 +557,10 @@ function authSheet(k){
 function afterAuth(k){
     const t=TP[k];
     if(demo.tpBound==='1'){
-      signIn({phone:'+1 604****0123',via:t.name,name:t.acct.split(' · ').pop()});
+      signIn({phone:'+1 604****0123',via:t.name,name:t.nick,avatar:t.avatar});
       toast('登录成功',true);
     }else{
-      signIn({phone:null,via:t.name,name:t.acct.split(' · ').pop()});
+      signIn({phone:null,via:t.name,name:t.nick,avatar:t.avatar});
       openEdit(true); toast('授权成功',true);
       setTimeout(()=>phoneSheet('tpEdit'),500);
     }
@@ -602,19 +605,19 @@ B.submit.onclick=async()=>{
   finishBind(t,phone);
 };
 function finishBind(t,phone){
-  signIn({phone,via:t.name,name:t.acct.split(' · ').pop()});
+  signIn({phone,via:t.name,name:t.nick,avatar:t.avatar});
   pendingTp=null;
   toast('绑定成功',true);
 }
 $('#bBack').onclick=async()=>{
   if(bindMode==='edit'){go('edit');return;}
   const skip=await dialog('暂不绑定手机号？','绑定后可用手机号登录，换设备或第三方账号异常时也能找回账号。之后可在「编辑个人信息」中随时绑定。','继续绑定','暂不绑定');
-  if(skip){const t=TP[pendingTp];pendingTp=null;signIn({phone:null,via:t.name,name:t.acct.split(' · ').pop()});toast('登录成功',true);}
+  if(skip){const t=TP[pendingTp];pendingTp=null;signIn({phone:null,via:t.name,name:t.nick,avatar:t.avatar});toast('登录成功',true);}
 };
 
 /* ---------- 我的 ---------- */
 function signIn(u){
-  u.avatar=null; u.wechat=u.via==='微信'?u.name:null; u.email=u.email||(u.via==='谷歌'?TP.google.acct:null);
+  u.avatar=u.avatar||null; u.wechat=u.via==='微信'?u.name:null; u.email=u.email||(u.via==='谷歌'?TP.google.acct:null);
   user=u;renderMine();go('mine');L.reset();
 }
 /* 默认头像（未登录） */
@@ -703,7 +706,7 @@ function phoneSheet(mode){
     if(!tp) return;
     const skip=await dialog('暂不绑定手机号？','绑定后可用手机号登录，换设备或第三方账号异常时也能找回账号。之后可在「编辑个人信息」中随时绑定。','继续绑定','暂不绑定');
     if(!skip){phoneSheet('tp');return;}
-    pendingTp=null; signIn({phone:null,via:t.name,name:t.acct.split(' · ').pop()}); toast('登录成功',true);
+    pendingTp=null; signIn({phone:null,via:t.name,name:t.nick,avatar:t.avatar}); toast('登录成功',true);
   };
   drawReg();
 }
