@@ -62,7 +62,7 @@ input{font:inherit;border:0;outline:0;background:none;color:var(--txt);min-width
 
 .primary{display:block;width:78%;margin:14px auto 0;height:46px;border-radius:23px;color:#fff;font-size:17px;letter-spacing:4px;
   background:linear-gradient(90deg,var(--navy),var(--navy2));box-shadow:0 4px 12px rgba(15,42,77,.25);transition:opacity .2s}
-.primary:disabled{opacity:.45;box-shadow:none;cursor:default}
+.primary:disabled,.primary.off{opacity:.45;box-shadow:none;cursor:default}
 .note{text-align:center;color:var(--sub);font-size:13px;margin-top:12px}
 
 .third{margin-top:auto;padding-top:24px}
@@ -493,7 +493,9 @@ function makeForm(p){
   f.update=()=>{
     f.phone.value=f.phone.value.replace(/\D/g,''); f.code.value=f.code.value.replace(/\D/g,'');
     if(!f.left) f.get.disabled=!f.valid();
-    f.submit.disabled=!(f.valid()&&f.code.value.length===6);
+    const ready=f.valid()&&f.code.value.length===6;
+    if(p==='l'){f.submit.disabled=false;f.submit.classList.toggle('off',!(ready&&isAgreed()));}   // 登录页：未勾选协议也置灰
+    else f.submit.disabled=!ready;
     f.cMsg.textContent=''; f.cRow.classList.remove('err');
   };
   f.phone.oninput=()=>{f.pMsg.textContent='';f.pRow.classList.remove('err');f.update();};
@@ -525,13 +527,14 @@ function pickRegion(f){
 const L=makeForm('l'), B=makeForm('b');
 
 /* ---------- 协议勾选 ---------- */
-let agreed=false;
-$('#lCk').onclick=()=>{agreed=!agreed;$('#lCk').classList.toggle('on',agreed);$('#lCk').innerHTML=agreed?'<svg width="10" height="8" viewBox="0 0 10 8"><path d="M1 4l3 3 5-6" fill="none" stroke="#fff" stroke-width="1.8"/></svg>':'';$('#lTip').classList.remove('on');};
+var agreed=false; function isAgreed(){return agreed===true;}   // var：表单初始化时（早于此行）也能安全读取
+$('#lCk').onclick=()=>{agreed=!agreed;$('#lCk').classList.toggle('on',agreed);$('#lCk').innerHTML=agreed?'<svg width="10" height="8" viewBox="0 0 10 8"><path d="M1 4l3 3 5-6" fill="none" stroke="#fff" stroke-width="1.8"/></svg>':'';$('#lTip').classList.remove('on');L.update();emUpd();};
 function needAgree(){const a=$('#lAgree');a.classList.remove('shake');void a.offsetWidth;a.classList.add('shake');$('#lTip').classList.add('on');setTimeout(()=>$('#lTip').classList.remove('on'),2200);}
 
 /* ---------- 手机号登录 ---------- */
 L.submit.onclick=async()=>{
   if(!agreed){needAgree();return;}
+  if(!(L.valid()&&L.code.value.length===6)) return;   // 置灰且已勾选：号码/验证码未填完，不响应
   if(!L.sent){L.codeErr('Please get a code first');return;}
   loading(true,'Logging in');await wait(800);loading(false);
   if(L.code.value==='000000'){L.codeErr('Incorrect code. Please try again.');return;}
@@ -553,7 +556,7 @@ const emValid=()=>/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test($('#emIn').value.trim());
 function emUpd(){
   $('#emCode').value=$('#emCode').value.replace(/\D/g,'');
   if(!EM.left) $('#emGet').disabled=!emValid();
-  $('#emSubmit').disabled=!(emValid()&&$('#emCode').value.length===6);
+  $('#emSubmit').disabled=false; $('#emSubmit').classList.toggle('off',!(emValid()&&$('#emCode').value.length===6&&isAgreed()));
   $('#emCMsg').textContent=''; $('#emCodeRow').classList.remove('err');
 }
 $('#emIn').oninput=()=>{$('#emMsg').textContent='';$('#emRow').classList.remove('err');emUpd();};
@@ -568,6 +571,7 @@ $('#emGet').onclick=()=>{
 function emReset(){clearTimeout(EM.timer);EM.left=0;EM.sent=false;$('#emIn').value='';$('#emCode').value='';$('#emGet').textContent='Get code';$('#emMsg').textContent='';$('#emCMsg').textContent='';emUpd();}
 $('#emSubmit').onclick=async()=>{
   if(!agreed){needAgree();return;}
+  if(!(emValid()&&$('#emCode').value.length===6)) return;
   const err=t=>{$('#emCMsg').textContent=t;$('#emCodeRow').classList.add('err');};
   if(!EM.sent){err('Please get a code first');return;}
   loading(true,'Logging in');await wait(800);loading(false);
