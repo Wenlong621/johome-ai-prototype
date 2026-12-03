@@ -501,7 +501,6 @@ function makeForm(p){
   f.code.oninput=f.update;
   f.get.onclick=()=>{
     if(!f.valid()){f.phone.onblur();return;}
-    if(p==='l'&&!agreed){needAgree();return;}
     f.sent=true; f.left=60; f.get.disabled=true; SMS[p]=genCode(); tick();
     toast(`Code sent to +${f.dialCode()} ${f.digits()}<br><span style="opacity:.7;font-size:12px">(Demo: tap the suggestion above the keyboard to fill it in)</span>`);
     f.code.focus();
@@ -562,7 +561,6 @@ $('#emIn').onblur=()=>{if($('#emIn').value.trim()&&!emValid()){$('#emMsg').textC
 $('#emCode').oninput=emUpd;
 $('#emGet').onclick=()=>{
   if(!emValid()){$('#emIn').onblur();return;}
-  if(!agreed){needAgree();return;}
   EM.sent=true; SMS.em=genCode(); EM.left=60; $('#emGet').disabled=true; (function tick(){$('#emGet').textContent=EM.left?`Resend (${EM.left}s)`:'Get code';if(!EM.left){$('#emGet').disabled=!emValid();return;}EM.left--;EM.timer=setTimeout(tick,1000);})();
   toast(`Code sent to ${$('#emIn').value.trim()}<br><span style="opacity:.7;font-size:12px">(Demo: tap the suggestion above the keyboard to fill it in)</span>`);
   $('#emCode').focus();
