@@ -193,6 +193,25 @@ input{font:inherit;border:0;outline:0;background:none;color:var(--txt);min-width
 .tcaret{position:absolute;width:2px;border-radius:1px;background:#1a7cf0;z-index:34;display:none;pointer-events:none;animation:blink 1s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
 input[readonly]{cursor:text}
+/* Google 登录：App 内置浏览器半开页（accounts.google.com 选择账号） */
+.mask.gmask{align-items:flex-end;background:rgba(0,0,0,.35)}
+.gsheet{width:100%;height:calc(100% - 56px);background:#fff;border-radius:26px 26px 0 0;display:flex;flex-direction:column;animation:up .28s ease-out;font-family:Roboto,-apple-system,"PingFang SC",Arial,sans-serif;overflow:hidden}
+.g-bar{display:flex;align-items:center;justify-content:space-between;padding:12px 14px 10px;border-bottom:1px solid #eee}
+.g-bar button{width:40px;height:40px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.14);display:flex;align-items:center;justify-content:center}
+.g-bar b{font-size:15px;font-weight:600;color:#111}
+.g-head{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid #dadce0;font-size:13.5px;color:#3c4043}
+.g-body{padding:22px 18px 0;flex:1;overflow-y:auto}
+.g-body h2{font-size:26px;font-weight:400;color:#1f1f1f;margin-bottom:12px}
+.g-body .to{font-size:13.5px;color:#1f1f1f;margin-bottom:18px}.g-body .to span{color:#0b57d0}
+.g-acct{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:13px 2px;border-bottom:1px solid #dadce0}
+.g-acct:active{background:#f1f3f4}
+.g-acct .ga{width:30px;height:30px;border-radius:50%;overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px}
+.g-acct .ga svg{width:30px;height:30px}
+.g-acct b{display:block;font-size:14.5px;font-weight:500;color:#1f1f1f}.g-acct small{font-size:12.5px;color:#444746}
+.g-foot{display:flex;justify-content:space-between;align-items:center;padding:10px 16px 22px}
+.g-foot .pill{display:flex;gap:6px;background:#fff;border-radius:22px;box-shadow:0 1px 4px rgba(0,0,0,.14);padding:4px}
+.g-foot button{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.g-foot>button{box-shadow:0 1px 4px rgba(0,0,0,.14);background:#fff;opacity:.5}
 /* Sign in with Apple（iOS 系统样式） */
 .mask.aplmask{background:rgba(0,0,0,.25);align-items:flex-end;padding:0 8px 8px}
 .apl{width:100%;background:rgba(246,246,248,.96);backdrop-filter:blur(20px);border-radius:34px;padding:22px 18px 18px;box-shadow:0 10px 40px rgba(0,0,0,.25);animation:up .28s ease-out;font-family:-apple-system,"SF Pro Text","Helvetica Neue",Arial,sans-serif}
@@ -537,6 +556,7 @@ function mask4(d){return d.length>7?d.slice(0,3)+'****'+d.slice(-4):d.slice(0,2)
 $$('[data-tp]').forEach(b=>b.onclick=()=>{if(!agreed){needAgree();return;}authSheet(b.dataset.tp);});
 function authSheet(k){
   if(k==='apple') return appleSheet();
+  if(k==='google') return googleSheet();
   const t=TP[k], ico=document.querySelector(`[data-tp=${k}]`).innerHTML;
   mask.className='mask on';
   mask.innerHTML=`<div class="sheet"><div class="auth">
@@ -568,6 +588,29 @@ function afterAuth(k){
 /* Sign in with Apple：按 iOS 系统真实样式（悬浮毛玻璃卡片 → 面容 ID → Signing in… → Done） */
 const JO_ICON=`<svg width="44" height="44" viewBox="0 0 44 44"><rect width="44" height="44" rx="10" fill="#3b8cf2"/><path d="M22 8 8 19v2h3v14h22V21h3v-2z" fill="#fff"/><text x="22" y="31" font-size="11" font-weight="800" text-anchor="middle" fill="#3b8cf2" font-family="Arial">JO</text></svg>`;
 const MEMOJI=`<svg width="36" height="36" viewBox="0 0 36 36"><circle cx="18" cy="18" r="18" fill="#cfe9c4"/><circle cx="18" cy="16" r="9" fill="#f2c49b"/><path d="M9 14q1-8 9-8t9 8q-3-3-9-3t-9 3z" fill="#5b3a24"/><circle cx="14.5" cy="16" r="1.3" fill="#333"/><circle cx="21.5" cy="16" r="1.3" fill="#333"/><path d="M15 20q3 2 6 0" stroke="#a35d3c" stroke-width="1.2" fill="none" stroke-linecap="round"/><path d="M6 36q2-9 12-9t12 9z" fill="#4a6fa5"/></svg>`;
+/* Google 登录：按 App 内置浏览器打开 accounts.google.com 的真实样式（半开页 → 选择账号） */
+const G_ACCTS=[{nick:'Lin Jia',mail:'lin.j****@gmail.com',avatar:AV_GG},{nick:'Xiao Wang',mail:'wang.demo@gmail.com',avatar:null,ini:'W',bg:'#5e35b1'}];
+const G_LOGO=`<svg width="22" height="22" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.2-.1-2.3-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3a12 12 0 0 1-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.2-.1-2.3-.4-3.5z"/></svg>`;
+function googleSheet(){
+  mask.className='mask on gmask';
+  mask.innerHTML=`<div class="gsheet">
+    <div class="g-bar"><button id="gX" aria-label="关闭"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M2 2l12 12M14 2 2 14" stroke="#111" stroke-width="2" stroke-linecap="round"/></svg></button><b>accounts.google.com</b><button aria-label="菜单"><svg width="18" height="14" viewBox="0 0 18 14"><path d="M1 1h16M3 7h14M6 13h11" stroke="#111" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
+    <div class="g-head">${G_LOGO}<span>使用 Google 账号登录</span></div>
+    <div class="g-body"><h2>选择账号</h2><div class="to">继续前往<span>Johome</span></div>
+      ${G_ACCTS.map((a,i)=>`<button class="g-acct" data-i="${i}"><span class="ga" style="background:${a.bg||'#ddd'}">${a.avatar||a.ini}</span><span><b>${a.nick}</b><small>${a.mail}</small></span></button>`).join('')}
+      <button class="g-acct" id="gOther"><span class="ga"><svg viewBox="0 0 24 24" fill="none" stroke="#444" stroke-width="1.8"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="10" r="3.2"/><path d="M6 18.5c1.5-2.6 3.6-3.8 6-3.8s4.5 1.2 6 3.8"/></svg></span><span><b style="font-weight:500">使用其他账号</b></span></button>
+    </div>
+    <div class="g-foot"><button aria-label="后退"><svg width="10" height="16" viewBox="0 0 10 16"><path d="M8 2 2 8l6 6" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round"/></svg></button><span class="pill"><button aria-label="分享"><svg width="18" height="20" viewBox="0 0 18 20" fill="none" stroke="#111" stroke-width="1.7" stroke-linecap="round"><path d="M9 13V2M5 5.5 9 2l4 3.5M4 9H2.5v9.5h13V9H14"/></svg></button><button aria-label="刷新"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#111" stroke-width="1.7" stroke-linecap="round"><path d="M15 9a6 6 0 1 1-1.8-4.3M15 2.5v3.5h-3.5"/></svg></button></span></div>
+  </div>`;
+  $('#gX').onclick=()=>{closeMask();toast('已取消授权');};
+  $('#gOther').onclick=()=>toast('演示：请选择上面的账号');
+  mask.querySelectorAll('.g-acct[data-i]').forEach(b=>b.onclick=async()=>{
+    const a=G_ACCTS[+b.dataset.i];
+    Object.assign(TP.google,{nick:a.nick,acct:a.mail,avatar:a.avatar});   // 选中的 Google 账号决定昵称/头像/邮箱
+    closeMask(); loading(true,'登录中'); await wait(900); loading(false);
+    afterAuth('google');
+  });
+}
 function appleSheet(){
   mask.className='mask on aplmask';
   mask.innerHTML=`<div class="apl" id="apl">
