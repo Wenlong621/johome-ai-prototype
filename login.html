@@ -532,7 +532,7 @@ function makeForm(p){
   f.get.onclick=()=>{
     if(!f.valid()){f.phone.onblur();return;}
     f.sent=true; f.left=60; f.get.disabled=true; SMS[p]=genCode(); tick();
-    toast(`验证码已发送至 +${f.dialCode()} ${f.digits()}<br><span style="opacity:.7;font-size:12px">（演示：点键盘上方的建议可一键填入）</span>`);
+    toast(`验证码已发送至 +${f.dialCode()} ${f.digits()}`);
     f.code.focus();
   };
   function tick(){f.get.textContent=f.left?`重新获取(${f.left}s)`:'获取验证码';if(!f.left){f.get.disabled=!f.valid();return;}f.left--;f.timer=setTimeout(tick,1000);}
@@ -593,7 +593,7 @@ $('#emCode').oninput=emUpd;
 $('#emGet').onclick=()=>{
   if(!emValid()){$('#emIn').onblur();return;}
   EM.sent=true; SMS.em=genCode(); EM.left=60; $('#emGet').disabled=true; (function tick(){$('#emGet').textContent=EM.left?`重新获取(${EM.left}s)`:'获取验证码';if(!EM.left){$('#emGet').disabled=!emValid();return;}EM.left--;EM.timer=setTimeout(tick,1000);})();
-  toast(`验证码已发送至 ${$('#emIn').value.trim()}<br><span style="opacity:.7;font-size:12px">（演示：点键盘上方的建议可一键填入）</span>`);
+  toast(`验证码已发送至 ${$('#emIn').value.trim()}`);
   $('#emCode').focus();
 };
 function emReset(){clearTimeout(EM.timer);EM.left=0;EM.sent=false;$('#emIn').value='';$('#emCode').value='';$('#emGet').textContent='获取验证码';$('#emMsg').textContent='';$('#emCMsg').textContent='';emUpd();}
@@ -843,7 +843,7 @@ function phoneSheet(mode){
     if(!valid()){ph.onblur();return;}
     sent=true; SMS.pb=genCode(); left=60; get.disabled=true;
     (function tick(){if(!get.isConnected)return;get.textContent=left?`重新获取(${left}s)`:'获取验证码';if(!left){get.disabled=!valid();return;}left--;timer=setTimeout(tick,1000);})();
-    toast(`验证码已发送至 +${dial()} ${ph.value}<br><span style="opacity:.7;font-size:12px">（演示：点键盘上方的建议可一键填入）</span>`);
+    toast(`验证码已发送至 +${dial()} ${ph.value}`);
     code.focus();
   };
   ok.onclick=async()=>{
@@ -933,7 +933,7 @@ $('#eMail').onclick=()=>{
   let sent=false;
   const upd=()=>{code.value=code.value.replace(/\D/g,'');ok.disabled=!(valid()&&code.value.length===6);$('#mlMsg').textContent='';};
   inp.oninput=code.oninput=upd;
-  $('#mlGet').onclick=()=>{if(!valid()){$('#mlMsg').textContent='请输入正确的邮箱地址';return;}sent=true;SMS.ml=genCode();$('#mlGet').disabled=true;$('#mlGet').textContent='已发送';toast('验证码已发送至邮箱<br><span style="opacity:.7;font-size:12px">（演示：点键盘上方的建议可一键填入）</span>');};
+  $('#mlGet').onclick=()=>{if(!valid()){$('#mlMsg').textContent='请输入正确的邮箱地址';return;}sent=true;SMS.ml=genCode();$('#mlGet').disabled=true;$('#mlGet').textContent='已发送';toast('验证码已发送至邮箱');};
   ok.onclick=()=>{if(!sent){$('#mlCMsg').textContent='请先获取验证码';return;}if(code.value==='000000'){$('#mlCMsg').textContent='验证码错误，请重新输入';return;}if(demo.phoneReg==='1'){$('#mlCMsg').textContent='该邮箱已关联了其他账号，请换个邮箱试下';return;}user.email=inp.value.trim();closeMask();renderEdit();toast('邮箱绑定成功',true);};
   mask.querySelector('.cancel').onclick=closeMask;
 };
