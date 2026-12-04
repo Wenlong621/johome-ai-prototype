@@ -450,13 +450,10 @@ input[readonly]{cursor:text}
       <div class="bnav"><button class="back" id="stBack" aria-label="返回"><svg width="10" height="17" viewBox="0 0 12 20"><path d="M10 2 2 10l8 8" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>设置</div>
     </div>
     <div class="st-logo" id="stLogo"></div>
-    <div class="st-list" id="stAcct">
-      <button class="st-row" id="stSec">账号与安全<span class="chev">›</span></button>
-    </div>
-    <div class="st-gap" id="stGap"></div>
     <div class="st-list">
       <div class="st-row">语言<span class="st-seg" data-seg="lang"><span>EN</span><span class="on">简</span></span></div>
       <div class="st-row">单位<span class="st-seg" data-seg="unit"><span>英尺</span><span class="on">米</span></span></div>
+      <button class="st-row" id="stSec">账号与安全<span class="chev">›</span></button>
       <button class="st-row" id="stCache">清空缓存<span class="v" id="stCacheV">15.3M</span></button>
       <button class="st-row" id="stOut">安全退出</button>
     </div>
@@ -989,7 +986,7 @@ $('#sBack').onclick=()=>go('set');   // 账号与安全 → 返回设置
 /* 设置页 */
 function renderSet(){
   $('#stLogo').innerHTML=JO_ICON;
-  ['stAcct','stGap','stOut','stDel'].forEach(id=>{const e=$('#'+id);(e.closest('.st-bottom')||e).style.display=user?'':'none';});
+  ['stSec','stOut','stDel'].forEach(id=>{const e=$('#'+id);(e.closest('.st-bottom')||e).style.display=user?'':'none';});
 }
 $('#mSet').onclick=()=>{renderSet();go('set');};
 $('#stBack').onclick=()=>go('mine');
