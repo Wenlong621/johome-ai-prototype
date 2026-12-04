@@ -934,11 +934,11 @@ $('#eAvBtn').onclick=()=>{
   mask.querySelectorAll('.avgrid button').forEach(b=>b.onclick=()=>{draft.avatar=PRESET[b.dataset.i];closeMask();renderEdit();});
 };
 /* 登录方式：解绑前检查至少保留一种 */
-/* 已绑定的登录方式：先选「变更 / 解绑」，选变更再弹对应的更换面板 */
+/* 已绑定的登录方式：先选「更换 / 解绑」，选更换再弹对应的更换面板 */
 let changing=false;
 function manageMethod(key,label,change){
   mask.className='mask on';
-  mask.innerHTML=`<div class="sheet"><h3>${label}</h3><button class="opt" id="mgChg">变更</button><button class="opt" id="mgUnb" style="color:var(--err)">解绑</button><button class="cancel">取消</button></div>`;
+  mask.innerHTML=`<div class="sheet"><h3>${label}</h3><button class="opt" id="mgChg">更换</button><button class="opt" id="mgUnb" style="color:var(--err)">解绑</button><button class="cancel">取消</button></div>`;
   mask.querySelector('.cancel').onclick=closeMask;
   $('#mgChg').onclick=()=>{closeMask();change();};
   $('#mgUnb').onclick=()=>{closeMask();unbindMethod(key,label);};
