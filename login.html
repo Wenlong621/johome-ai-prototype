@@ -257,6 +257,20 @@ input[readonly]{cursor:text}
 .wx-opt b{display:block;font-size:16px;font-weight:400}.wx-opt small{font-size:12.5px;color:#a0a0a0}
 .wx-opt .ck{margin-left:auto;color:#07c160;font-size:20px;visibility:hidden}.wx-opt.on .ck{visibility:visible}
 .wx-opt .plus{font-size:28px;color:#aaa;font-weight:300}
+/* 设置页（沿用现有 App 样式，新增「账号与安全」） */
+.st-logo{display:flex;justify-content:center;padding:34px 0 38px;flex-shrink:0}
+.st-logo svg{width:64px;height:64px;border-radius:0}
+.st-list{background:#fff;flex-shrink:0}
+.st-row{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:52px;padding:0 18px;font-size:15.5px;color:#222;text-align:left;border-bottom:1px solid #f1f2f5;background:#fff}
+.st-row:last-child{border-bottom:0}
+.st-row .v{font-size:15px;color:#333}
+.st-row .chev{font-size:16px}
+.st-seg{display:inline-flex;border-radius:4px;overflow:hidden;box-shadow:0 0 0 1px #e8eaee}
+.st-seg span{padding:5px 14px;font-size:14px;color:#b0b4bb;background:#f7f7f8;cursor:pointer}
+.st-seg span.on{background:#4f8ff0;color:#fff}
+.st-gap{height:10px;flex-shrink:0}
+.st-fill{flex:1;min-height:24px}
+.st-bottom{margin-bottom:34px}
 /* Sign in with Apple（iOS 系统样式） */
 .mask.aplmask{background:rgba(0,0,0,.25);align-items:flex-end;padding:0 8px 8px}
 .apl{width:100%;background:rgba(242,242,245,.97);backdrop-filter:blur(20px);border-radius:34px;padding:22px 18px 0;position:relative;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.25);animation:up .28s ease-out;font-family:-apple-system,"SF Pro Text","Helvetica Neue",Arial,sans-serif}
@@ -427,6 +441,27 @@ input[readonly]{cursor:text}
     </div>
     <button class="esave" id="eSave" disabled>完成</button>
     <input type="file" id="eFile" accept="image/*" hidden>
+  </section>
+
+  <!-- 设置：在现有设置页基础上加「账号与安全」 -->
+  <section class="screen bscr" id="s-set">
+    <div class="bhead">
+      <div class="status"><span>10:47</span><span>●●● ▮</span></div>
+      <div class="bnav"><button class="back" id="stBack" aria-label="返回"><svg width="10" height="17" viewBox="0 0 12 20"><path d="M10 2 2 10l8 8" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>设置</div>
+    </div>
+    <div class="st-logo" id="stLogo"></div>
+    <div class="st-list" id="stAcct">
+      <button class="st-row" id="stSec">账号与安全<span class="chev">›</span></button>
+    </div>
+    <div class="st-gap" id="stGap"></div>
+    <div class="st-list">
+      <div class="st-row">语言<span class="st-seg" data-seg="lang"><span>EN</span><span class="on">简</span></span></div>
+      <div class="st-row">单位<span class="st-seg" data-seg="unit"><span>英尺</span><span class="on">米</span></span></div>
+      <button class="st-row" id="stCache">清空缓存<span class="v" id="stCacheV">15.3M</span></button>
+      <button class="st-row" id="stOut">安全退出</button>
+    </div>
+    <div class="st-fill"></div>
+    <div class="st-list st-bottom"><button class="st-row" id="stDel">注销账户</button></div>
   </section>
 
   <!-- 设置 → 账号与安全：登录方式的绑定/解绑都在这里，改动即时生效 -->
@@ -950,15 +985,19 @@ $('#eBack').onclick=async()=>{
   go('mine');
 };
 /* 退出登录放在设置里 */
-$('#sBack').onclick=()=>go('mine');
-$('#mSet').onclick=()=>{
-  if(!user){toast('登录后可进入设置');return;}
-  mask.className='mask on';
-  mask.innerHTML=`<div class="sheet"><h3>设置</h3><button class="opt" id="toSec">账号与安全</button><button class="opt">消息通知</button><button class="opt" id="doOut" style="color:var(--err)">退出登录</button><button class="cancel">取消</button></div>`;
-  mask.querySelector('.cancel').onclick=closeMask;
-  $('#toSec').onclick=()=>{closeMask();renderSec();go('sec');};
-  $('#doOut').onclick=async()=>{closeMask();if(await dialog('退出登录','退出后将无法同步收藏与找房任务。','取消','退出')){user=null;renderMine();toast('已退出登录');}};
-};
+$('#sBack').onclick=()=>go('set');   // 账号与安全 → 返回设置
+/* 设置页 */
+function renderSet(){
+  $('#stLogo').innerHTML=JO_ICON;
+  ['stAcct','stGap','stOut','stDel'].forEach(id=>{const e=$('#'+id);(e.closest('.st-bottom')||e).style.display=user?'':'none';});
+}
+$('#mSet').onclick=()=>{renderSet();go('set');};
+$('#stBack').onclick=()=>go('mine');
+$('#stSec').onclick=()=>{renderSec();go('sec');};
+document.querySelectorAll('.st-seg').forEach(g=>g.onclick=e=>{const s=e.target.closest('.st-seg>span');if(s)g.querySelectorAll('span').forEach(x=>x.classList.toggle('on',x===s));});
+$('#stCache').onclick=()=>{$('#stCacheV').textContent='0M';toast('缓存已清空',true);};
+$('#stOut').onclick=async()=>{if(await dialog('退出登录','退出后将无法同步收藏与找房任务。','取消','退出')){user=null;renderMine();go('mine');toast('已退出登录');}};
+$('#stDel').onclick=async()=>{if(await dialog('注销账户','注销后，账号及收藏、浏览记录、找房任务等数据将被永久删除，且无法恢复。','取消','确认注销')){user=null;renderMine();go('mine');toast('账户已注销',true);}};
 renderMine();
 
 /* ================= 模拟系统键盘 =================
