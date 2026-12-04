@@ -1203,6 +1203,23 @@ const inMaskKb=()=>kbEl&&(!kbEl.isConnected||kbEl.closest('.mask'));
 const closeOrig=closeMask; closeMask=function(){if(inMaskKb()){kbEl.blur();kbHide();}mask.style.paddingBottom='';closeOrig();};
 /* 演示工具条切换系统时键盘外观同步 */
 $('[data-k=os]').addEventListener('click',()=>{if(kb.classList.contains('on'))renderKb();});
+
+/* ---- 设置 → 语言：切换到另一语言版本页面，带上登录状态与演示开关，落地后回到设置页 ---- */
+const LANG_MAP={"Phone": "手机号", "Email": "邮箱", "WeChat": "微信", "Google": "谷歌", "Apple": "Apple", "Xiao Lin": "小林", "WeChat User": "微信用户"};
+const lmap=v=>typeof v==='string'&&LANG_MAP[v]?LANG_MAP[v]:v;
+$('[data-seg=lang]').addEventListener('click',e=>{
+  const s=e.target.closest('.st-seg>span'); if(!s||s.textContent.trim()!=='简') return;
+  const u=user?Object.assign({},user,{via:lmap(user.via),name:lmap(user.name),wechat:lmap(user.wechat),reg:lmap(user.reg),apple:lmap(user.apple)}):null;
+  try{sessionStorage.setItem('jhLangSwitch',JSON.stringify({user:u,demo,agreed}));}catch(err){}
+  location.href='login.html';
+});
+(function restoreLang(){
+  let st=null; try{st=JSON.parse(sessionStorage.getItem('jhLangSwitch')||'null');sessionStorage.removeItem('jhLangSwitch');}catch(err){}
+  if(!st) return;
+  Object.keys(st.demo||{}).forEach(k=>{const b=document.querySelector(`[data-k=${k}] [data-v="${st.demo[k]}"]`);if(b)b.click();});
+  if(st.agreed&&!agreed) $('#lCk').click();
+  user=st.user; renderMine(); renderSet(); go('set');
+})();
 })();
 </script>
 </body>
