@@ -840,7 +840,7 @@ function openEdit(first){
 let bindMode='tp';
 /* 编辑页里绑定/更换手机号：底部弹起面板（与绑定邮箱同款）；第三方首登仍走整页「手机号绑定」 */
 let pbRegion=null;
-$('#ePhoneRow').onclick=()=>phoneSheet('edit');
+$('#ePhoneRow').onclick=()=>user.phone?manageMethod('phone','手机号',()=>phoneSheet('edit')):phoneSheet('edit');
 function phoneSheet(mode){
   const tp=mode==='tp', t=tp&&TP[pendingTp];
   pbRegion=pbRegion||REGIONS.find(r=>r.id==='ca');
@@ -934,28 +934,38 @@ $('#eAvBtn').onclick=()=>{
   mask.querySelectorAll('.avgrid button').forEach(b=>b.onclick=()=>{draft.avatar=PRESET[b.dataset.i];closeMask();renderEdit();});
 };
 /* 登录方式：解绑前检查至少保留一种 */
+/* 已绑定的登录方式：先选「变更 / 解绑」，选变更再弹对应的更换面板 */
+let changing=false;
+function manageMethod(key,label,change){
+  mask.className='mask on';
+  mask.innerHTML=`<div class="sheet"><h3>${label}</h3><button class="opt" id="mgChg">变更</button><button class="opt" id="mgUnb" style="color:var(--err)">解绑</button><button class="cancel">取消</button></div>`;
+  mask.querySelector('.cancel').onclick=closeMask;
+  $('#mgChg').onclick=()=>{closeMask();change();};
+  $('#mgUnb').onclick=()=>{closeMask();unbindMethod(key,label);};
+}
 async function unbindMethod(key,label){
   const n=[user.phone,user.email,user.wechat,user.google,user.apple].filter(Boolean).length;
   if(n<=1){await dialog('至少保留一种登录方式','这是你唯一的登录方式，解绑后将无法登录。请先绑定其他方式。',null,'知道了');return;}
   if(await dialog(`解绑${label}`,`解绑后将不能用${label}登录此账号。`,'取消','解绑')){user[key]=null;renderEdit();}
 }
 $('#eGg').onclick=()=>{
-  if(user.google){unbindMethod('google','Google');return;}
+  if(user.google&&!changing){manageMethod('google','Google',()=>{changing=true;try{$('#eGg').onclick();}finally{changing=false;}});return;}
   googleSheet(async a=>{if(demo.phoneReg==='1'){await dialog('该Google账号已关联了其他账号','请换个Google账号试下。',null,'知道了');return;}user.google=a.mail;renderEdit();toast('Google 绑定成功',true);});
 };
 $('#eAp').onclick=()=>{
-  if(user.apple){unbindMethod('apple','Apple');return;}
+  if(user.apple&&!changing){manageMethod('apple','Apple',()=>{changing=true;try{$('#eAp').onclick();}finally{changing=false;}});return;}
   appleSheet(async()=>{if(demo.phoneReg==='1'){await dialog('该Apple账号已关联了其他账号','请换个Apple账号试下。',null,'知道了');return;}user.apple=TP.apple.nick;renderEdit();toast('Apple 绑定成功',true);});
 };
 $('[data-k=os]').addEventListener('click',()=>{if(user)renderSec();});
 $('#eFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{draft.avatar=r.result;renderEdit();};r.readAsDataURL(f);e.target.value='';};
 $('#eWx').onclick=async()=>{
-  if(user.wechat){unbindMethod('wechat','微信');return;}
+  if(user.wechat&&!changing){manageMethod('wechat','微信',()=>{changing=true;try{$('#eWx').onclick();}finally{changing=false;}});return;}
   const r=await new Promise(res=>wechatFlow(res)); if(!r) return;   // 拉起微信授权页
   if(demo.phoneReg==='1'){await dialog('该微信已关联了其他账号','请换个微信试下。',null,'知道了');return;}   // 授权通过后再提示
   user.wechat=r.nick;renderEdit();toast('微信绑定成功',true);
 };
 $('#eMail').onclick=()=>{
+  if(user.email&&!changing){manageMethod('email','邮箱',()=>{changing=true;try{$('#eMail').onclick();}finally{changing=false;}});return;}
   mask.className='mask on';
   mask.innerHTML=`<div class="sheet"><h3>${user.email?'更换邮箱':'绑定邮箱'}</h3><div class="efield">
     <div class="row"><span class="lab">邮箱</span><input class="f" id="mlIn" type="text" data-kb="email" autocomplete="off" placeholder="请输入邮箱地址"></div><div class="msg" id="mlMsg"></div>
