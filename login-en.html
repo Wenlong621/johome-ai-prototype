@@ -316,7 +316,7 @@ input[readonly]{cursor:text}
   <span><b>Device</b><span class="seg" data-k="os"><button data-v="ios" class="on">iPhone</button><button data-v="android">Android</button></span></span>
   <span><b>Phone/Email</b><span class="seg" data-k="phoneReg"><button data-v="0" class="on">New</button><button data-v="1">Registered</button></span></span>
   <span><b>Third-party</b><span class="seg" data-k="tpBound"><button data-v="0" class="on">First login</button><button data-v="1">Linked before</button></span></span>
-  <span class="hint">Demo: any 6-digit code works (000000 simulates a wrong code). With Registered: login goes to an existing account, and linking a phone, email, WeChat, Google or Apple on Edit Profile shows "already linked to another account".</span>
+  <span class="hint">Demo: any 6-digit code works (000000 simulates a wrong code). With Registered: login goes to an existing account, and linking a phone, email, WeChat, Google or Apple in Account &amp; Security shows "already linked to another account".</span>
 </div>
 
 <div class="phone" id="phone">
@@ -413,9 +413,18 @@ input[readonly]{cursor:text}
       <button id="eAvBtn" aria-label="Set avatar"><span class="pic" id="ePic"></span><span class="cam"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span></button>
       <span id="eAvTxt">Tap to set avatar</span>
     </div>
-    <div class="egrp">Profile</div>
     <div class="elist">
       <div class="row" id="eNameRow" style="border-bottom:0"><span class="lab">Nickname<span class="req">*</span></span><input class="f" id="eName" maxlength="30" placeholder="Set a nickname"><span class="ecount" id="eCount">0/30</span></div>
+    </div>
+    <button class="esave" id="eSave" disabled>Done</button>
+    <input type="file" id="eFile" accept="image/*" hidden>
+  </section>
+
+  <!-- 设置 → 账号与安全：登录方式的绑定/解绑都在这里，改动即时生效 -->
+  <section class="screen escr" id="s-sec">
+    <div class="ehead">
+      <div class="status"><span>3:02</span><span>●●● ▮</span></div>
+      <div class="enav"><button class="back" id="sBack" aria-label="Back"><svg width="11" height="18" viewBox="0 0 12 20"><path d="M10 2 2 10l8 8" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>Account &amp; Security</div>
     </div>
     <div class="egrp">Sign-in methods<small>Keep at least one</small></div>
     <div class="elist">
@@ -425,8 +434,6 @@ input[readonly]{cursor:text}
       <button class="row" id="eGg" style="width:100%"><span class="lab">Google</span><span class="val go" id="eGgVal"></span></button>
       <button class="row" id="eAp" style="width:100%;border-bottom:0"><span class="lab">Apple</span><span class="val go" id="eApVal"></span></button>
     </div>
-    <button class="esave" id="eSave" disabled>Done</button>
-    <input type="file" id="eFile" accept="image/*" hidden>
   </section>
 
   <div class="mask" id="mask"></div>
@@ -719,7 +726,7 @@ function finishBind(t,phone){
 }
 $('#bBack').onclick=async()=>{
   if(bindMode==='edit'){go('edit');return;}
-  const skip=await dialog('Skip linking a phone number?','A linked number lets you sign in by phone and recover your account on a new device or if your third-party account has problems. You can link one anytime in Edit Profile.','Keep linking','Skip for now');
+  const skip=await dialog('Skip linking a phone number?','A linked number lets you sign in by phone and recover your account on a new device or if your third-party account has problems. You can link one anytime in Settings → Account &amp; Security.','Keep linking','Skip for now');
   if(skip){const t=TP[pendingTp];pendingTp=null;signIn({phone:null,via:t.name,name:t.nick,avatar:t.avatar});toast('Logged in',true);}
 };
 
@@ -748,7 +755,7 @@ const avHtml=a=>a.startsWith('data:')?`<img src="${a}" alt="">`:a;
 let draft=null, firstEdit=false;
 function openEdit(first){
   firstEdit=first;
-  draft={avatar:user.avatar,name:first&&(user.via==='Phone'||user.via==='Email')?'':user.name,wechat:user.wechat,email:user.email,google:user.google,apple:user.apple};
+  draft={avatar:user.avatar,name:first&&(user.via==='Phone'||user.via==='Email')?'':user.name};
   $('#eName').value=draft.name;
   renderEdit(); go('edit');
 }
@@ -812,26 +819,33 @@ function phoneSheet(mode){
   mask.querySelector('.cancel').onclick=async()=>{
     clearTimeout(timer); closeMask();
     if(!tp) return;
-    const skip=await dialog('Skip linking a phone number?','A linked number lets you sign in by phone and recover your account on a new device or if your third-party account has problems. You can link one anytime in Edit Profile.','Keep linking','Skip for now');
+    const skip=await dialog('Skip linking a phone number?','A linked number lets you sign in by phone and recover your account on a new device or if your third-party account has problems. You can link one anytime in Settings → Account &amp; Security.','Keep linking','Skip for now');
     if(!skip){phoneSheet('tp');return;}
     pendingTp=null; signIn({phone:null,via:t.name,name:t.nick,avatar:t.avatar}); toast('Logged in',true);
   };
   drawReg();
 }
 function renderEdit(){
-  const pic=$('#ePic');
-  pic.innerHTML=draft.avatar?avHtml(draft.avatar):'<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#b7bcc5" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg>';
-  pic.classList.toggle('set',!!draft.avatar);
+  if(draft){
+    const pic=$('#ePic');
+    pic.innerHTML=draft.avatar?avHtml(draft.avatar):'<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#b7bcc5" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg>';
+    pic.classList.toggle('set',!!draft.avatar);
+    $('#eAvTxt').innerHTML=draft.avatar?'Tap to change avatar':'Tap to set avatar';
+    const n=$('#eName').value.trim(); $('#eCount').textContent=$('#eName').value.length+'/30';
+    $('#eSave').disabled=n.length<2;   // 头像选填，只校验昵称
+  }
+  renderSec();
+}
+/* 账号与安全：五种登录方式 */
+function renderSec(){
+  if(!user) return;
   $('#ePhone').className='val'+(user.phone?'':' go');
   $('#ePhone').innerHTML=user.phone?`${user.phone} <span class="ok-tag">Linked</span>`:'Link ›';
-  $('#eAvTxt').innerHTML=draft.avatar?'Tap to change avatar':'Tap to set avatar';
-  $('#eWxVal').innerHTML=draft.wechat?`${draft.wechat} <span class="ok-tag">Linked</span>`:'Link ›';
-  $('#eGgVal').innerHTML=draft.google?`${maskMail(draft.google)} <span class="ok-tag">Linked</span>`:'Link ›';
-  $('#eApVal').innerHTML=draft.apple?`${draft.apple} <span class="ok-tag">Linked</span>`:'Link ›';
-  $('#eAp').style.display=demo.os==='ios'||draft.apple?'':'none';
-  $('#eMailVal').innerHTML=draft.email?`${/@privaterelay\.appleid\.com$/.test(draft.email)?'Apple Hide My Email':maskMail(draft.email)} <span class="ok-tag">Linked</span>`:'Link ›';
-  const n=$('#eName').value.trim(); $('#eCount').textContent=$('#eName').value.length+'/30';
-  $('#eSave').disabled=n.length<2;   // 头像选填，只校验昵称
+  $('#eWxVal').innerHTML=user.wechat?`${user.wechat} <span class="ok-tag">Linked</span>`:'Link ›';
+  $('#eGgVal').innerHTML=user.google?`${maskMail(user.google)} <span class="ok-tag">Linked</span>`:'Link ›';
+  $('#eApVal').innerHTML=user.apple?`${user.apple} <span class="ok-tag">Linked</span>`:'Link ›';
+  $('#eAp').style.display=demo.os==='ios'||user.apple?'':'none';
+  $('#eMailVal').innerHTML=user.email?`${/@privaterelay\.appleid\.com$/.test(user.email)?'Apple Hide My Email':maskMail(user.email)} <span class="ok-tag">Linked</span>`:'Link ›';
 }
 function maskMail(m){const [a,d]=m.split('@');return d?a.slice(0,2)+'***@'+d:m;}
 $('#eName').oninput=()=>{draft.name=$('#eName').value;$('#eNameRow').classList.remove('err');renderEdit();};
@@ -844,30 +858,30 @@ $('#eAvBtn').onclick=()=>{
 };
 /* 登录方式：解绑前检查至少保留一种 */
 async function unbindMethod(key,label){
-  const n=[user.phone,draft.email,draft.wechat,draft.google,draft.apple].filter(Boolean).length;
+  const n=[user.phone,user.email,user.wechat,user.google,user.apple].filter(Boolean).length;
   if(n<=1){await dialog('Keep at least one sign-in method','This is your only way to sign in. Link another method before unlinking it.',null,'OK');return;}
-  if(await dialog(`Unlink ${label}`,`You won\'t be able to sign in to this account with ${label}.`,'Cancel','Unlink')){draft[key]=null;renderEdit();}
+  if(await dialog(`Unlink ${label}`,`You won\'t be able to sign in to this account with ${label}.`,'Cancel','Unlink')){user[key]=null;renderEdit();}
 }
 $('#eGg').onclick=()=>{
-  if(draft.google){unbindMethod('google','Google');return;}
-  googleSheet(async a=>{if(demo.phoneReg==='1'){await dialog('This Google account is already linked to another account','Please try a different Google account.',null,'OK');return;}draft.google=a.mail;renderEdit();toast('Google linked',true);});
+  if(user.google){unbindMethod('google','Google');return;}
+  googleSheet(async a=>{if(demo.phoneReg==='1'){await dialog('This Google account is already linked to another account','Please try a different Google account.',null,'OK');return;}user.google=a.mail;renderEdit();toast('Google linked',true);});
 };
 $('#eAp').onclick=()=>{
-  if(draft.apple){unbindMethod('apple','Apple');return;}
-  appleSheet(async()=>{if(demo.phoneReg==='1'){await dialog('This Apple account is already linked to another account','Please try a different Apple account.',null,'OK');return;}draft.apple=TP.apple.nick;renderEdit();toast('Apple linked',true);});
+  if(user.apple){unbindMethod('apple','Apple');return;}
+  appleSheet(async()=>{if(demo.phoneReg==='1'){await dialog('This Apple account is already linked to another account','Please try a different Apple account.',null,'OK');return;}user.apple=TP.apple.nick;renderEdit();toast('Apple linked',true);});
 };
-$('[data-k=os]').addEventListener('click',()=>{if(draft&&$('#s-edit').classList.contains('on'))renderEdit();});
+$('[data-k=os]').addEventListener('click',()=>{if(user)renderSec();});
 $('#eFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{draft.avatar=r.result;renderEdit();};r.readAsDataURL(f);e.target.value='';};
 $('#eWx').onclick=async()=>{
-  if(draft.wechat){unbindMethod('wechat','WeChat');return;}
+  if(user.wechat){unbindMethod('wechat','WeChat');return;}
   if(!await dialog('Link WeChat','You\'ll be taken to WeChat to authorize. Once linked, you can sign in with WeChat in one tap.','Cancel','Authorize'))return;
   loading(true,'Opening WeChat');await wait(900);loading(false);
   if(demo.phoneReg==='1'){await dialog('This WeChat is already linked to another account','Please try a different WeChat account.',null,'OK');return;}   // 授权通过后再提示
-  draft.wechat='Xiao Lin';renderEdit();toast('WeChat linked',true);
+  user.wechat='Xiao Lin';renderEdit();toast('WeChat linked',true);
 };
 $('#eMail').onclick=()=>{
   mask.className='mask on';
-  mask.innerHTML=`<div class="sheet"><h3>${draft.email?'Change Email':'Link Email'}</h3><div class="efield">
+  mask.innerHTML=`<div class="sheet"><h3>${user.email?'Change Email':'Link Email'}</h3><div class="efield">
     <div class="row"><span class="lab">Email</span><input class="f" id="mlIn" type="text" data-kb="email" autocomplete="off" placeholder="Email address"></div><div class="msg" id="mlMsg"></div>
     <div class="row" style="margin-top:-18px"><span class="lab">Code</span><input class="f" id="mlCode" inputmode="numeric" maxlength="6" placeholder="Enter code"><button class="getcode" id="mlGet">Get code</button></div><div class="msg" id="mlCMsg"></div>
   </div><button class="primary" id="mlOk" style="margin:6px auto 16px" disabled>Link</button><button class="cancel">Cancel</button></div>`;
@@ -876,13 +890,13 @@ $('#eMail').onclick=()=>{
   const upd=()=>{code.value=code.value.replace(/\D/g,'');ok.disabled=!(valid()&&code.value.length===6);$('#mlMsg').textContent='';};
   inp.oninput=code.oninput=upd;
   $('#mlGet').onclick=()=>{if(!valid()){$('#mlMsg').textContent='Enter a valid email address';return;}sent=true;SMS.ml=genCode();$('#mlGet').disabled=true;$('#mlGet').textContent='Sent';toast('Code sent to your email<br><span style="opacity:.7;font-size:12px">(Demo: tap the suggestion above the keyboard to fill it in)</span>');};
-  ok.onclick=()=>{if(!sent){$('#mlCMsg').textContent='Please get a code first';return;}if(code.value==='000000'){$('#mlCMsg').textContent='Incorrect code. Please try again.';return;}if(demo.phoneReg==='1'){$('#mlCMsg').textContent='This email is already linked to another account. Please try a different one.';return;}draft.email=inp.value.trim();closeMask();renderEdit();toast('Email linked',true);};
+  ok.onclick=()=>{if(!sent){$('#mlCMsg').textContent='Please get a code first';return;}if(code.value==='000000'){$('#mlCMsg').textContent='Incorrect code. Please try again.';return;}if(demo.phoneReg==='1'){$('#mlCMsg').textContent='This email is already linked to another account. Please try a different one.';return;}user.email=inp.value.trim();closeMask();renderEdit();toast('Email linked',true);};
   mask.querySelector('.cancel').onclick=closeMask;
 };
 $('#eSave').onclick=()=>{
   const n=$('#eName').value.trim();
   if(n.length<2){$('#eNameRow').classList.add('err');toast('Nickname must be at least 2 characters');return;}
-  Object.assign(user,{avatar:draft.avatar,name:n,wechat:draft.wechat,email:draft.email,google:draft.google,apple:draft.apple});
+  Object.assign(user,{avatar:draft.avatar,name:n});
   renderMine();go('mine');toast(firstEdit?'Profile set up':'Saved',true);firstEdit=false;
 };
 $('#eBack').onclick=async()=>{
@@ -892,11 +906,13 @@ $('#eBack').onclick=async()=>{
   go('mine');
 };
 /* 退出登录放在设置里 */
+$('#sBack').onclick=()=>go('mine');
 $('#mSet').onclick=()=>{
   if(!user){toast('Log in to open Settings');return;}
   mask.className='mask on';
-  mask.innerHTML=`<div class="sheet"><h3>Settings</h3><button class="opt">Account &amp; Security</button><button class="opt">Notifications</button><button class="opt" id="doOut" style="color:var(--err)">Log Out</button><button class="cancel">Cancel</button></div>`;
+  mask.innerHTML=`<div class="sheet"><h3>Settings</h3><button class="opt" id="toSec">Account &amp; Security</button><button class="opt">Notifications</button><button class="opt" id="doOut" style="color:var(--err)">Log Out</button><button class="cancel">Cancel</button></div>`;
   mask.querySelector('.cancel').onclick=closeMask;
+  $('#toSec').onclick=()=>{closeMask();renderSec();go('sec');};
   $('#doOut').onclick=async()=>{closeMask();if(await dialog('Log Out','You won\'t be able to sync your saved homes and search tasks after logging out.','Cancel','Log Out')){user=null;renderMine();toast('Logged out');}};
 };
 renderMine();
