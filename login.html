@@ -231,6 +231,32 @@ input[readonly]{cursor:text}
 .apl-opt i{width:20px;height:20px;border-radius:50%;border:1.5px solid #c7c7cc;flex-shrink:0;box-sizing:border-box}
 .apl-opt.on i{border:6px solid #0a84ff}
 .apl-opt b{display:block;font-size:15px;font-weight:400;color:#000}.apl-opt small{font-size:12.5px;color:#8a8a8e}
+/* 微信授权：跳到微信 App 的全屏页（协议页 → 昵称头像授权页） */
+.mask.wxmask{background:#fff;align-items:stretch;justify-content:stretch;padding:0}
+.wxp{width:100%;height:100%;display:flex;flex-direction:column;background:#fff;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#111;animation:up .25s ease-out}
+.wx-st{height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 24px;font-size:14px;font-weight:600;flex-shrink:0}
+.wx-st small{display:block;font-size:10.5px;font-weight:500;margin-top:-2px}
+.wx-top{height:46px;display:flex;align-items:center;padding:0 16px;flex-shrink:0;position:relative}
+.wx-top .wx-x{font-size:22px;line-height:1}
+.wx-top .wx-close{font-size:16px}
+.wx-pill{position:absolute;left:50%;top:-34px;transform:translateX(-50%);background:#fff;border-radius:22px;box-shadow:0 4px 18px rgba(0,0,0,.12);padding:9px 20px;font-size:12.5px;font-weight:600;white-space:nowrap;animation:pop .25s}
+.wx-body{flex:1;overflow-y:auto;padding:18px 26px 0}
+.wx-h{font-size:19px;font-weight:500;text-align:center;line-height:1.4;margin-bottom:20px}
+.wx-ul{font-size:14px;line-height:1.75;color:#222;padding-left:18px}
+.wx-ul li{margin-bottom:10px}.wx-ul a{color:#576b95;text-decoration:none}
+.wx-btns{display:flex;flex-direction:column;align-items:center;gap:12px;padding:16px 0 36px;flex-shrink:0}
+.wx-btns button{width:180px;height:42px;border-radius:6px;font-size:16px;background:#f2f2f2;color:#111}
+.wx-btns .ok{background:#07c160;color:#fff}
+.wx-app{display:flex;align-items:center;gap:10px;font-size:15px}
+.wx-app svg{width:24px;height:24px;border-radius:6px}
+.wx-big{font-size:22px;font-weight:600;margin:12px 0 30px}
+.wx-sub{font-size:13px;color:#7f7f7f;padding-bottom:10px;border-bottom:1px solid #eee;line-height:1.5}
+.wx-opt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:12px 0;border-bottom:1px solid #eee}
+.wx-opt .av{width:44px;height:44px;border-radius:6px;overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.wx-opt .av svg{width:44px;height:44px}
+.wx-opt b{display:block;font-size:16px;font-weight:400}.wx-opt small{font-size:12.5px;color:#a0a0a0}
+.wx-opt .ck{margin-left:auto;color:#07c160;font-size:20px;visibility:hidden}.wx-opt.on .ck{visibility:visible}
+.wx-opt .plus{font-size:28px;color:#aaa;font-weight:300}
 /* Sign in with Apple（iOS 系统样式） */
 .mask.aplmask{background:rgba(0,0,0,.25);align-items:flex-end;padding:0 8px 8px}
 .apl{width:100%;background:rgba(242,242,245,.97);backdrop-filter:blur(20px);border-radius:34px;padding:22px 18px 0;position:relative;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.25);animation:up .28s ease-out;font-family:-apple-system,"SF Pro Text","Helvetica Neue",Arial,sans-serif}
@@ -590,6 +616,7 @@ function mask4(d){return d.length>7?d.slice(0,3)+'****'+d.slice(-4):d.slice(0,2)
 $$('[data-tp]').forEach(b=>b.onclick=()=>{if(!agreed){needAgree();return;}authSheet(b.dataset.tp);});
 function authSheet(k){
   if(k==='apple') return appleSheet();
+  if(k==='wechat') return wechatFlow();
   if(k==='google') return googleSheet();
   const t=TP[k], ico=document.querySelector(`[data-tp=${k}]`).innerHTML;
   mask.className='mask on';
@@ -647,6 +674,40 @@ function googleSheet(cb){
 }
 /* Apple 返回的邮箱：首次授权时用户在「共享我的电子邮件 / 隐藏我的电子邮件」二选一；隐藏时给 Apple 中转地址 */
 Object.assign(TP.apple,{real:'xiaolin@icloud.com',relay:'k7x2mq9pdz@privaterelay.appleid.com',email:'xiaolin@icloud.com'});
+/* 微信授权（按微信 App 真实页面）：首次授权先过协议页，再选「微信昵称和头像 / 新建昵称和头像」
+   cb 有值 = 账号与安全里的绑定，只回传结果；无 cb = 登录 */
+function wechatFlow(cb){
+  const done=r=>{closeMask(); if(cb) cb(r); else if(!r) toast('已取消授权');};
+  const shell=inner=>`<div class="wxp"><div class="wx-st"><span>10:58<small>◀ Johome</small></span><span>●●● ▮</span></div>${inner}</div>`;
+  mask.className='mask on wxmask';
+  const page2=()=>{
+    let pick=0;
+    mask.innerHTML=shell(`<div class="wx-top"><button class="wx-close" id="wxC">关闭</button></div>
+      <div class="wx-body">
+        <div class="wx-app">${JO_ICON}<span>Johome APP 申请使用</span></div>
+        <div class="wx-big">你的昵称和头像</div>
+        <div class="wx-sub">可选择使用不同的昵称和头像登录</div>
+        <button class="wx-opt on" data-i="0"><span class="av">${TP.wechat.avatar}</span><span><b>${TP.wechat.nick}</b><small>微信昵称和头像</small></span><span class="ck">✓</span></button>
+        <button class="wx-opt" data-i="1"><span class="av plus">+</span><span><b>新建昵称和头像</b></span><span class="ck">✓</span></button>
+      </div>
+      <div class="wx-btns"><button class="ok" id="wxOk">允许</button><button id="wxNo">拒绝</button></div>`);
+    mask.querySelectorAll('.wx-opt').forEach(b=>b.onclick=()=>{pick=+b.dataset.i;mask.querySelectorAll('.wx-opt').forEach(x=>x.classList.toggle('on',x===b));});
+    $('#wxC').onclick=$('#wxNo').onclick=()=>done(null);
+    $('#wxOk').onclick=async()=>{
+      const r=pick===0?{nick:TP.wechat.nick,avatar:TP.wechat.avatar}:{nick:'微信用户',avatar:null};   // 新建：演示用默认昵称、无头像
+      if(cb){done(r);return;}
+      closeMask(); loading(true,'登录中'); await wait(900); loading(false);
+      const keep={nick:TP.wechat.nick,avatar:TP.wechat.avatar}; Object.assign(TP.wechat,r); afterAuth('wechat'); Object.assign(TP.wechat,keep);
+    };
+  };
+  if(demo.tpBound==='0'){   // 首次授权：协议页
+    mask.innerHTML=shell(`<div class="wx-top"><button class="wx-x" id="wxX">✕</button><div class="wx-pill">“微信”已粘贴自“Johome”</div></div>
+      <div class="wx-body"><div class="wx-h">你将授权第三方应用访问你在微信中的登录信息。</div><ul class="wx-ul"><li>作为微信用户，你理解：如你选择使用此功能，将适用<a href="javascript:;">《腾讯微信软件许可及服务协议》</a>和<a href="javascript:;">《微信隐私保护指引》</a>。</li><li>由于该功能由中国大陆提供，按照国际通行的行业惯例，与该功能相关的数据将存储在中国大陆境内。除此之外，你对微信的数据与使用不受影响，仍适用微信的服务条款与隐私政策。</li></ul></div>
+      <div class="wx-btns"><button class="ok" id="wxAcc">同意并继续</button><button id="wxDen">拒绝</button></div>`);
+    $('#wxX').onclick=$('#wxDen').onclick=()=>done(null);
+    $('#wxAcc').onclick=page2;
+  } else page2();
+}
 function appleSheet(cb){
   const first=!cb&&demo.tpBound==='0';   // 首次授权：可改姓名、选择是否隐藏邮箱；已授权过：只显示账号
   mask.className='mask on aplmask';
@@ -857,10 +918,9 @@ $('[data-k=os]').addEventListener('click',()=>{if(user)renderSec();});
 $('#eFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{draft.avatar=r.result;renderEdit();};r.readAsDataURL(f);e.target.value='';};
 $('#eWx').onclick=async()=>{
   if(user.wechat){unbindMethod('wechat','微信');return;}
-  if(!await dialog('绑定微信','即将跳转微信授权，绑定后可用微信一键登录。','取消','去授权'))return;
-  loading(true,'正在跳转微信');await wait(900);loading(false);
+  const r=await new Promise(res=>wechatFlow(res)); if(!r) return;   // 拉起微信授权页
   if(demo.phoneReg==='1'){await dialog('该微信已关联了其他账号','请换个微信试下。',null,'知道了');return;}   // 授权通过后再提示
-  user.wechat='小林';renderEdit();toast('微信绑定成功',true);
+  user.wechat=r.nick;renderEdit();toast('微信绑定成功',true);
 };
 $('#eMail').onclick=()=>{
   mask.className='mask on';
