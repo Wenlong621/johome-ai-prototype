@@ -415,7 +415,7 @@ input[readonly]{cursor:text}
       <span id="eAvTxt">Tap to set avatar</span>
     </div>
     <div class="elist">
-      <div class="row" id="eNameRow" style="border-bottom:0"><span class="lab">Nickname<span class="req">*</span></span><input class="f" id="eName" maxlength="30" placeholder="Set a nickname"><span class="ecount" id="eCount">0/30</span></div>
+      <div class="row" id="eNameRow" style="border-bottom:0"><span class="lab">Nickname</span><input class="f" id="eName" maxlength="30" placeholder="Optional"><span class="ecount" id="eCount">0/30</span></div>
     </div>
     <button class="esave" id="eSave" disabled>Done</button>
     <input type="file" id="eFile" accept="image/*" hidden>
@@ -733,7 +733,7 @@ $('#bBack').onclick=async()=>{
 
 /* ---------- 我的 ---------- */
 function signIn(u){
-  u.avatar=u.avatar||null; u.google=u.via===TP.google.name?TP.google.acct:null; u.apple=u.via==='Apple'?TP.apple.nick:null; if(u.via==='Apple')u.email=TP.apple.email; u.wechat=u.via==='WeChat'?u.name:null; u.email=u.email||(u.via==='Google'?TP.google.acct:null);
+  u.avatar=u.avatar||null; u.reg=u.reg||u.name; u.regIni=u.regIni||String(u.name||'?')[0].toUpperCase(); u.google=u.via===TP.google.name?TP.google.acct:null; u.apple=u.via==='Apple'?TP.apple.nick:null; if(u.via==='Apple')u.email=TP.apple.email; u.wechat=u.via==='WeChat'?u.name:null; u.email=u.email||(u.via==='Google'?TP.google.acct:null);
   user=u;renderMine();go('mine');L.reset();
 }
 /* 默认头像（未登录） */
@@ -833,7 +833,7 @@ function renderEdit(){
     pic.classList.toggle('set',!!draft.avatar);
     $('#eAvTxt').innerHTML=draft.avatar?'Tap to change avatar':'Tap to set avatar';
     const n=$('#eName').value.trim(); $('#eCount').textContent=$('#eName').value.length+'/30';
-    $('#eSave').disabled=n.length<2;   // 头像选填，只校验昵称
+    $('#eSave').disabled=n.length===1;   // 昵称、头像都选填；昵称填了就至少 2 个字
   }
   renderSec();
 }
@@ -896,8 +896,8 @@ $('#eMail').onclick=()=>{
 };
 $('#eSave').onclick=()=>{
   const n=$('#eName').value.trim();
-  if(n.length<2){$('#eNameRow').classList.add('err');toast('Nickname must be at least 2 characters');return;}
-  Object.assign(user,{avatar:draft.avatar,name:n});
+  if(n.length===1){$('#eNameRow').classList.add('err');toast('Nickname must be at least 2 characters');return;}
+  Object.assign(user,{avatar:draft.avatar,name:n||null});   // 不填昵称则回落到注册时的联系方式/平台昵称
   renderMine();go('mine');toast(firstEdit?'Profile set up':'Saved',true);firstEdit=false;
 };
 $('#eBack').onclick=async()=>{

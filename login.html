@@ -397,7 +397,7 @@ input[readonly]{cursor:text}
       <span id="eAvTxt">点击设置头像</span>
     </div>
     <div class="elist">
-      <div class="row" id="eNameRow" style="border-bottom:0"><span class="lab">昵称<span class="req">*</span></span><input class="f" id="eName" maxlength="30" placeholder="请设置昵称"><span class="ecount" id="eCount">0/30</span></div>
+      <div class="row" id="eNameRow" style="border-bottom:0"><span class="lab">昵称</span><input class="f" id="eName" maxlength="30" placeholder="选填"><span class="ecount" id="eCount">0/30</span></div>
     </div>
     <button class="esave" id="eSave" disabled>完成</button>
     <input type="file" id="eFile" accept="image/*" hidden>
@@ -715,7 +715,7 @@ $('#bBack').onclick=async()=>{
 
 /* ---------- 我的 ---------- */
 function signIn(u){
-  u.avatar=u.avatar||null; u.google=u.via===TP.google.name?TP.google.acct:null; u.apple=u.via==='Apple'?TP.apple.nick:null; if(u.via==='Apple')u.email=TP.apple.email; u.wechat=u.via==='微信'?u.name:null; u.email=u.email||(u.via==='谷歌'?TP.google.acct:null);
+  u.avatar=u.avatar||null; u.reg=u.reg||u.name; u.regIni=u.regIni||String(u.name||'?')[0].toUpperCase(); u.google=u.via===TP.google.name?TP.google.acct:null; u.apple=u.via==='Apple'?TP.apple.nick:null; if(u.via==='Apple')u.email=TP.apple.email; u.wechat=u.via==='微信'?u.name:null; u.email=u.email||(u.via==='谷歌'?TP.google.acct:null);
   user=u;renderMine();go('mine');L.reset();
 }
 /* 默认头像（未登录） */
@@ -815,7 +815,7 @@ function renderEdit(){
     pic.classList.toggle('set',!!draft.avatar);
     $('#eAvTxt').innerHTML=draft.avatar?'点击更换头像':'点击设置头像';
     const n=$('#eName').value.trim(); $('#eCount').textContent=$('#eName').value.length+'/30';
-    $('#eSave').disabled=n.length<2;   // 头像选填，只校验昵称
+    $('#eSave').disabled=n.length===1;   // 昵称、头像都选填；昵称填了就至少 2 个字
   }
   renderSec();
 }
@@ -878,8 +878,8 @@ $('#eMail').onclick=()=>{
 };
 $('#eSave').onclick=()=>{
   const n=$('#eName').value.trim();
-  if(n.length<2){$('#eNameRow').classList.add('err');toast('昵称至少 2 个字');return;}
-  Object.assign(user,{avatar:draft.avatar,name:n});
+  if(n.length===1){$('#eNameRow').classList.add('err');toast('昵称至少 2 个字');return;}
+  Object.assign(user,{avatar:draft.avatar,name:n||null});   // 不填昵称则回落到注册时的联系方式/平台昵称
   renderMine();go('mine');toast(firstEdit?'资料设置完成':'已保存',true);firstEdit=false;
 };
 $('#eBack').onclick=async()=>{
