@@ -660,7 +660,8 @@ function afterAuth(k){
       toast('Logged in',true);
     }else{
       signIn({phone:null,via:t.name,name:t.nick,avatar:t.avatar});
-      openEdit(true); toast('Authorized',true);
+      /* 微信、Google 直接取平台昵称+头像，跳过编辑页回到「我的」；Apple 拿不到头像，仍进编辑页（姓名已预填） */
+      if(k==='apple'){openEdit(true); toast('Authorized',true);} else toast('Logged in',true);
       setTimeout(()=>phoneSheet('tpEdit'),500);
     }
 }
