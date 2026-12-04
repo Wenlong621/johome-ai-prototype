@@ -158,6 +158,7 @@ input{font:inherit;border:0;outline:0;background:none;color:var(--txt);min-width
 .elist .row input.f{text-align:right;height:52px}
 .req{color:var(--err);margin-left:2px}
 .opt-tag{font-size:11px;color:var(--sub);background:#f1f2f5;border-radius:4px;padding:1px 5px;margin-left:4px;font-weight:400}
+.chev{color:var(--sub);margin-left:2px}   /* 已绑定行：值 + ›，不用标签 */
 .ok-tag{font-size:11px;color:#2a9d4b;background:#e8f6ec;border-radius:4px;padding:1px 6px}
 .ecount{font-size:12px;color:#b7bcc5;margin-left:8px}
 .esave{display:block;margin:28px 16px 20px;height:46px;border-radius:23px;color:#fff;font-size:16px;background:linear-gradient(90deg,var(--navy),var(--navy2))}
@@ -840,12 +841,12 @@ function renderEdit(){
 function renderSec(){
   if(!user) return;
   $('#ePhone').className='val'+(user.phone?'':' go');
-  $('#ePhone').innerHTML=user.phone?`${user.phone} <span class="ok-tag">Linked</span>`:'Link ›';
-  $('#eWxVal').innerHTML=user.wechat?`${user.wechat} <span class="ok-tag">Linked</span>`:'Link ›';
-  $('#eGgVal').innerHTML=user.google?`${maskMail(user.google)} <span class="ok-tag">Linked</span>`:'Link ›';
-  $('#eApVal').innerHTML=user.apple?`${user.apple} <span class="ok-tag">Linked</span>`:'Link ›';
+  $('#ePhone').innerHTML=user.phone?`${user.phone} <span class="chev">›</span>`:'Link ›';
+  $('#eWxVal').innerHTML=user.wechat?`${user.wechat} <span class="chev">›</span>`:'Link ›';
+  $('#eGgVal').innerHTML=user.google?`${maskMail(user.google)} <span class="chev">›</span>`:'Link ›';
+  $('#eApVal').innerHTML=user.apple?`${user.apple} <span class="chev">›</span>`:'Link ›';
   $('#eAp').style.display=demo.os==='ios'||user.apple?'':'none';
-  $('#eMailVal').innerHTML=user.email?`${/@privaterelay\.appleid\.com$/.test(user.email)?'Apple Hide My Email':maskMail(user.email)} <span class="ok-tag">Linked</span>`:'Link ›';
+  $('#eMailVal').innerHTML=user.email?`${/@privaterelay\.appleid\.com$/.test(user.email)?'Apple Hide My Email':maskMail(user.email)} <span class="chev">›</span>`:'Link ›';
 }
 function maskMail(m){const [a,d]=m.split('@');return d?a.slice(0,2)+'***@'+d:m;}
 $('#eName').oninput=()=>{draft.name=$('#eName').value;$('#eNameRow').classList.remove('err');renderEdit();};
